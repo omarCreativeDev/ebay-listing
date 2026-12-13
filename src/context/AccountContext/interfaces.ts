@@ -3,4 +3,4 @@ export interface AccountContextType {
   setEbayId: (id: Variant) => void;
 }
 
-export type Variant = 'poke_gems' | 'tcg_gems' | 'poke_relics';
+export type Variant = 'tcg_gems' | 'poke_relics';

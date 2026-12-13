@@ -5,7 +5,6 @@ import { Variant } from 'context/AccountContext/interfaces';
 // `document.body` without ever landing in a <style> tag that gets copied
 // into the generated eBay listing HTML/CSS.
 export const THEME_BODY_BACKGROUND: Record<Variant, string> = {
-  poke_gems: '#1b3664',
-  tcg_gems: '#e0a300',
+  tcg_gems: '#1b3664',
   poke_relics: '#7a1114'
 };

@@ -29,10 +29,6 @@
 
 .fallBackMsg {
   color: #fff;
-
-  &.tcg_gems {
-    color: styles.$primary_color;
-  }
 }
 
 .ebayListing {
@@ -41,11 +37,11 @@
 
   a {
     text-decoration: underline;
-    color: styles.$poke_gems_base;
+    color: styles.$tcg_gems_base;
 
     &:visited,
     &:hover {
-      color: styles.$poke_gems_base;
+      color: styles.$tcg_gems_base;
     }
   }
 
@@ -64,7 +60,11 @@
     @include headingFont;
     font-weight: bold;
     border-radius: 10px 10px 0 0;
-    background: linear-gradient(180deg, styles.$poke_gems_base 0%, styles.$poke_gems_deep 100%);
+    background: linear-gradient(
+      180deg,
+      styles.$tcg_gems_base 0%,
+      styles.$tcg_gems_deep 100%
+    );
   }
 
   .h1 {

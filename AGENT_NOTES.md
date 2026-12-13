@@ -43,8 +43,8 @@ with `<h1`) is per-listing content and must be preserved byte-for-byte.
 ## How to (re)generate the new style+SVG content
 
 1. Open `http://localhost:3000/` (run `npm start` first if not already running).
-2. Click the account matching the eBay seller (`Omar` → `tcg_gems`, `Ammi` →
-   `poke_gems`, `Soukayna` → `poke_relics`).
+2. Click the account matching the eBay seller (`Omar` → `tcg_gems`,
+   `Soukayna` → `poke_relics`).
 3. Type any placeholder title (e.g. "Placeholder") and click **Generate**
    (calls the AI backend — needs `server/server.js` running and an OpenAI key
    in `.env`).
@@ -149,3 +149,23 @@ Per listing:
   account selector.
 - The 6 scheduled listings fixed this session (item IDs):
   366693122871, 366693133914, 366694045191, 366694832127, 366694963179, 366694970042.
+
+## poke_gems account retired (2026-12-13)
+
+The `poke_gems` account (`Ammi`) is no longer being sold on, so it was
+removed from the app: the `Variant` type, `AccountSelector` entry,
+`THEME_BODY_BACKGROUND` map, and the `PokeGemsLogo` component + its
+Button/App SCSS branding are all gone. The default account is now
+`tcg_gems`.
+
+`tcg_gems`'s account color was also switched from yellow/gold to the blue
+that `poke_gems` used to own (`$tcg_gems_base`/`$tcg_gems_deep` in
+`_colors.scss`, `#3664ae`/`#1b3664`). That same variable also drives the
+generic (not account-specific) listing heading/link color and the
+AccountSelector's active-account label, since those happened to already
+be blue before this change.
+
+**This may come back one day.** If `poke_gems` selling resumes, the old
+logo SVG and wiring can be recovered from git history (see the commit
+that removed this — `git log --diff-filter=D -- '*PokeGemsLogo*'`) rather
+than redrawn from scratch.
