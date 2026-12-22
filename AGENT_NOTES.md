@@ -175,6 +175,16 @@ than redrawn from scratch.
 Listings looked wrong in the eBay **mobile apps** with the phone in dark
 mode. Status: **Android fixed, iOS unsolved.**
 
+Confirmed on real devices after the Android fix:
+
+|         | Light mode | Dark mode                |
+| ------- | ---------- | ------------------------ |
+| Android | fine       | fine                     |
+| iOS     | fine       | broken (colours flipped) |
+
+So the only problem left is iOS with the **system** appearance set to Dark
+(iOS Settings). Light mode on iOS needs no changes.
+
 ### Android: fixed
 
 The app's WebView auto-darkening turned the white card gradients
