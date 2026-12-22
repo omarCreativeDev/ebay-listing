@@ -169,3 +169,157 @@ be blue before this change.
 logo SVG and wiring can be recovered from git history (see the commit
 that removed this — `git log --diff-filter=D -- '*PokeGemsLogo*'`) rather
 than redrawn from scratch.
+
+## eBay app dark mode (investigated 2026-12-22)
+
+Listings looked wrong in the eBay **mobile apps** with the phone in dark
+mode. Status: **Android fixed, iOS unsolved.**
+
+### Android: fixed
+
+The app's WebView auto-darkening turned the white card gradients
+(`#fff → #d3d3d3`) dark grey with light text; logo and blue headings were
+untouched. `color-scheme: light` on `.ebayListing` (commit c58de5d) did
+**not** stop it. `color-scheme: only light` did (commit 1bf3602, confirmed
+"looks perfect" on a real Android phone).
+
+### iOS: what it does
+
+Pixel-sampled from a screenshot: eBay flips the description's **lightness
+but keeps hue**, which looks exactly like `filter: invert(1) hue-rotate(180deg)`:
+
+| Element                 | Real colour      | iOS dark mode        |
+| ----------------------- | ---------------- | -------------------- |
+| Logo letters            | `#FFCB05` yellow | `#673d11` brown      |
+| Logo outline / headings | `#3664ae` blue   | `#80a2e8` light blue |
+| Heading text            | white            | black                |
+| Cards                   | `#fff → #d3d3d3` | `#050505 → #1a1a1a`  |
+| Poké Ball red           | `#FF1010`        | `#ef8f8c` pink       |
+
+Text stays readable, it just doesn't look like the design.
+
+### iOS: what did NOT work
+
+- `color-scheme: light` / `only light`: no effect.
+- A counter-filter to cancel the flip, which had **no visible effect at
+  all** (so it never switched on):
+  ```scss
+  @supports (-webkit-touch-callout: none) {
+    // iOS-only WebKit feature
+    @media (prefers-color-scheme: dark) {
+      filter: invert(1) hue-rotate(180deg);
+    }
+  }
+  ```
+  Unknown whether the app hides dark mode from the page, the iOS check
+  fails, or eBay strips these at-rules.
+- Another seller hit the same thing ("eBay's forced dark mode destroys our
+  listings", eBay Community, Traditional APIs board, no replies). In the
+  iOS app these all failed for them: `<meta name="color-scheme" content="only light">`, `:root, * { color-scheme: only light !important; }`, `!important` on everything, white `background-color` on
+  `html, body`, `.x-item-description-child { all: initial }` (eBay's
+  wrapper div), cache-busting. eBay blocks JS in listings.
+
+### iOS: next step (not yet run)
+
+Paste this at the end of a test listing's HTML, open it on an iPhone in
+dark mode (force-quit the app first to avoid a cached copy) and read the
+YES/NO answers. Text answers survive the colour flip.
+
+```html
+<style>
+  .dx-y {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    .dx-dark .dx-y {
+      display: inline;
+    }
+    .dx-dark .dx-n {
+      display: none;
+    }
+  }
+  @media (prefers-color-scheme: light) {
+    .dx-light .dx-y {
+      display: inline;
+    }
+    .dx-light .dx-n {
+      display: none;
+    }
+  }
+  @supports (-webkit-touch-callout: none) {
+    .dx-ios .dx-y {
+      display: inline;
+    }
+    .dx-ios .dx-n {
+      display: none;
+    }
+  }
+  @supports (-webkit-touch-callout: none) {
+    @media (prefers-color-scheme: dark) {
+      .dx-both .dx-y {
+        display: inline;
+      }
+      .dx-both .dx-n {
+        display: none;
+      }
+    }
+  }
+  @media (inverted-colors: inverted) {
+    .dx-inv .dx-y {
+      display: inline;
+    }
+    .dx-inv .dx-n {
+      display: none;
+    }
+  }
+  .dx-filter {
+    filter: invert(1) hue-rotate(180deg);
+  }
+</style>
+<div style="border: 3px solid #000; padding: 10px; margin: 10px 0; font: 16px/1.6 sans-serif;">
+  <p>
+    1. Dark mode detected:
+    <b class="dx-dark"><span class="dx-y">YES</span><span class="dx-n">NO</span></b>
+  </p>
+  <p>
+    2. Light mode detected:
+    <b class="dx-light"><span class="dx-y">YES</span><span class="dx-n">NO</span></b>
+  </p>
+  <p>
+    3. iOS detected: <b class="dx-ios"><span class="dx-y">YES</span><span class="dx-n">NO</span></b>
+  </p>
+  <p>
+    4. iOS + dark together:
+    <b class="dx-both"><span class="dx-y">YES</span><span class="dx-n">NO</span></b>
+  </p>
+  <p>
+    5. Inverted colours detected:
+    <b class="dx-inv"><span class="dx-y">YES</span><span class="dx-n">NO</span></b>
+  </p>
+  <p>6. <span style="background: #ffcb05; color: #000; padding: 4px;">PLAIN YELLOW BOX</span></p>
+  <p>
+    7.
+    <span
+      class="dx-filter"
+      style="display: inline-block; background: #ffcb05; color: #000; padding: 4px;"
+      >FILTERED YELLOW BOX (class)</span
+    >
+  </p>
+  <p>
+    8.
+    <span
+      style="display: inline-block; filter: invert(1) hue-rotate(180deg); background: #ffcb05; color: #000; padding: 4px;"
+      >FILTERED YELLOW BOX (inline)</span
+    >
+  </p>
+</div>
+```
+
+How to read it:
+
+- Rows 1–4: which conditions the page can see. The counter-filter needs
+  row 4 = YES.
+- Rows 6–8: if box 7 or 8 shows **yellow** while box 6 shows brown, a
+  counter-filter works and only needs a different trigger (e.g. whichever
+  of rows 1–5 says YES). If all three are brown, CSS can't undo eBay's flip;
+  the fallback is a design that still looks good flipped, or accepting it.
