@@ -33,7 +33,11 @@
 
 .ebayListing {
   margin: 0 auto;
-  color-scheme: light;
+  // Android (eBay app WebView): algorithmic dark mode darkens light
+  // backgrounds such as the card gradient. "only light" is the keyword
+  // Chromium honours to opt this subtree out; plain "light" isn't enough.
+  // iOS eBay app dark mode is NOT fixed by this: see AGENT_NOTES.md.
+  color-scheme: only light;
 
   a {
     text-decoration: underline;
