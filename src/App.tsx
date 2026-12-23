@@ -27,6 +27,18 @@ function App() {
     document.title = getAccountLabel(ebayId);
   }, [ebayId]);
 
+  // Once the title is emptied (x button or deleting the text), the old
+  // description belongs to nothing, so drop it rather than showing it again
+  // under whatever is typed next.
+  const handleTitleChange = (value: string) => {
+    setTitle(value);
+
+    if (!value.trim()) {
+      setDescription('');
+      setError('');
+    }
+  };
+
   const handleGenerateAiDescription = async () => {
     setAiLoading(true);
     setError('');
@@ -51,8 +63,7 @@ function App() {
 
         <TitleInput
           title={title}
-          setTitle={setTitle}
-          setDescription={setDescription}
+          setTitle={handleTitleChange}
           onGenerateAiDescription={handleGenerateAiDescription}
           aiLoading={aiLoading}
           copyButton={<CopyStyleAndHtmlBtn targetRef={markupRef} />}

@@ -51,9 +51,7 @@ describe('when generating a description fails', () => {
     global.fetch = jest.fn().mockRejectedValue(new TypeError('Failed to fetch'));
     generate();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      "Couldn't reach the description server"
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't reach the server");
   });
 
   test("shows the backend's own error message, and Try again retries", async () => {
@@ -81,5 +79,46 @@ describe('when generating a description fails', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     // one request for Generate, one for Try again (Generate used to fire twice)
     expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('clearing the title', () => {
+  const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ text: 'A lovely Charizard card.' })
+    });
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  const generateThen = async () => {
+    renderApp();
+    userEvent.type(screen.getByLabelText('Enter title'), 'Charizard');
+    userEvent.click(screen.getByRole('button', { name: /Generate/ }));
+    expect(await screen.findByText('A lovely Charizard card.')).toBeInTheDocument();
+  };
+
+  test('with the x button drops the old description before a new title is typed', async () => {
+    await generateThen();
+
+    userEvent.click(screen.getByRole('button', { name: 'Clear title' }));
+    userEvent.type(screen.getByLabelText('Enter title'), 'Pikachu');
+
+    expect(screen.queryByText('A lovely Charizard card.')).not.toBeInTheDocument();
+  });
+
+  test('by deleting the text drops the old description too', async () => {
+    await generateThen();
+
+    userEvent.clear(screen.getByLabelText('Enter title'));
+    userEvent.type(screen.getByLabelText('Enter title'), 'Pikachu');
+
+    expect(screen.queryByText('A lovely Charizard card.')).not.toBeInTheDocument();
   });
 });
