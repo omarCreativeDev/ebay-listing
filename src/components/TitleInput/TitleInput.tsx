@@ -78,8 +78,9 @@ export const TitleInput: React.FC<TitleInputProps> = ({
       </div>
 
       <div className={classNames(fieldGroup, ctaField)}>
+        {/* Submit-only: an onClick here as well fired the request twice per click. */}
         <Button
-          onClick={onGenerateAiDescription}
+          type="submit"
           disabled={aiLoading || !title.trim()}
           className={aiBtn}
           variant={ebayId}

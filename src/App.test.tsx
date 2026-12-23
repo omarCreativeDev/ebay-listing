@@ -33,3 +33,53 @@ test('asks for a title before anything is generated', () => {
 
   expect(screen.getByText('Please enter a title to generate description...')).toBeInTheDocument();
 });
+
+describe('when generating a description fails', () => {
+  const originalFetch = global.fetch;
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  const generate = () => {
+    renderApp();
+    userEvent.type(screen.getByLabelText('Enter title'), 'Charizard');
+    userEvent.click(screen.getByRole('button', { name: /Generate/ }));
+  };
+
+  test('shows a clear message when the backend is unreachable', async () => {
+    global.fetch = jest.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    generate();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Couldn't reach the description server"
+    );
+  });
+
+  test("shows the backend's own error message, and Try again retries", async () => {
+    global.fetch = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 502,
+        json: async () => ({ error: 'The AI provider is rate limiting requests.' })
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ text: 'A lovely Charizard card.' })
+      });
+    generate();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The AI provider is rate limiting requests.'
+    );
+
+    userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('A lovely Charizard card.')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    // one request for Generate, one for Try again (Generate used to fire twice)
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
+});

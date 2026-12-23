@@ -10,6 +10,7 @@ import { Logo } from 'components/Logo/Logo';
 import { useAccount } from 'context/AccountContext/AccountContext';
 import { THEME_BODY_BACKGROUND } from 'styles/themeColors';
 import { getAccountLabel } from 'components/AccountSelector/utils';
+import { ErrorMessage } from 'components/ErrorMessage/ErrorMessage';
 
 function App() {
   const { generator, ebayListing, heading, h1, wrapper, spacer, content, card, fallBackMsg } =
@@ -18,6 +19,7 @@ function App() {
   const [title, setTitle] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [aiLoading, setAiLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string>('');
   const { ebayId } = useAccount();
 
   useEffect(() => {
@@ -27,15 +29,16 @@ function App() {
 
   const handleGenerateAiDescription = async () => {
     setAiLoading(true);
+    setError('');
 
     try {
-      const generatedText = await generateAiDescription(title);
-
-      if (generatedText) {
-        setDescription(generatedText);
-      }
+      setDescription(await generateAiDescription(title));
     } catch (err) {
-      console.error('Failed to communicate with API server:', err);
+      console.error('Failed to generate description:', err);
+      // Don't leave an older description on screen under a title it wasn't
+      // written for: the user might copy it into a listing.
+      setDescription('');
+      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     } finally {
       setAiLoading(false);
     }
@@ -63,6 +66,10 @@ function App() {
       )}
 
       {aiLoading && <h1 className={classNames(fallBackMsg, styles[ebayId])}>Loading...</h1>}
+
+      {!aiLoading && title.trim().length && error ? (
+        <ErrorMessage message={error} onRetry={handleGenerateAiDescription} />
+      ) : null}
 
       {!aiLoading && title.trim().length && description?.length ? (
         <div className={ebayListing} ref={markupRef}>

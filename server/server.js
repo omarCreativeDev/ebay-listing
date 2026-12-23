@@ -237,6 +237,26 @@ ${
       - Do NOT talk about condition, authenticity, or warranty. Let the pictures speak for themselves.
       `;
 
+// Turns an AI provider failure into a message worth showing the user.
+const describeAiError = (error) => {
+  if (!process.env.GROQ_API_KEY) {
+    return "GROQ_API_KEY is not set in .env, so the AI can't be reached. Add it and restart the backend.";
+  }
+
+  switch (error.status) {
+    case 401:
+    case 403:
+      return 'The AI provider rejected the API key (GROQ_API_KEY in .env). Check it and restart the backend.';
+    case 429:
+      return 'The AI provider is rate limiting requests. Wait a minute and try again.';
+    default:
+      if (error.status >= 500) {
+        return 'The AI provider is having problems right now. Please try again shortly.';
+      }
+      return `The AI request failed: ${error.message}`;
+  }
+};
+
 app.post('/api/generate-description', async (req, res) => {
   const { title } = req.body;
 
@@ -268,13 +288,31 @@ app.post('/api/generate-description', async (req, res) => {
       temperature: 0.7
     });
 
-    res.json({ text: response.choices[0].message.content });
+    const text = response.choices?.[0]?.message?.content?.trim();
+
+    if (!text) {
+      console.error('Groq API returned no text:', JSON.stringify(response));
+      return res
+        .status(502)
+        .json({ error: 'The server returned an empty description. Please try again.' });
+    }
+
+    res.json({ text });
   } catch (error) {
-    console.error('Groq API Error:', error.message);
-    res
-      .status(500)
-      .json({ error: 'Failed to generate description from AI due to gateway connection lag.' });
+    console.error('Groq API Error:', error.status ?? '', error.message);
+    res.status(502).json({ error: describeAiError(error) });
   }
+});
+
+// Anything thrown outside the handlers' own try/catch (e.g. a malformed JSON
+// body) would otherwise get Express's default HTML error page; the frontend
+// expects JSON with an `error` message.
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  console.error('Unhandled server error:', err);
+  res
+    .status(err.status || err.statusCode || 500)
+    .json({ error: 'The description server hit an unexpected error. Please try again.' });
 });
 
 app.listen(PORT, () => {

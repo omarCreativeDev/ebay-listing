@@ -1,0 +1,24 @@
+@use 'styles';
+
+// A white card so it reads clearly on every account's body colour
+// (including poke_relics' red, where a red box would disappear).
+.container {
+  font-family: styles.$font-family-primary;
+  color: styles.$primary_color;
+  background: #fff;
+  border-left: 8px solid #f30f0f;
+  border-radius: 10px;
+  padding: 20px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.heading {
+  margin: 0 0 10px;
+  color: #f30f0f;
+  font-size: 22px;
+}
+
+.text {
+  margin: 0 0 20px;
+}
