@@ -333,3 +333,42 @@ How to read it:
   counter-filter works and only needs a different trigger (e.g. whichever
   of rows 1–5 says YES). If all three are brown, CSS can't undo eBay's flip;
   the fallback is a design that still looks good flipped, or accepting it.
+
+### iOS: why the counter-filter likely didn't switch on
+
+`@supports (-webkit-touch-callout: none)` + `@media (prefers-color-scheme: dark)`
+is the standard "iPhone in dark mode" hook; there is no other dedicated
+query. It changed nothing, so one of these is true (the diagnostic tells
+which):
+
+1. **The app doesn't tell the page it's in dark mode** (most likely: page
+   renders as light, eBay flips it afterwards). Then nothing can switch on
+   only in dark mode, and an always-on iOS flip would break iOS light mode,
+   which is currently fine. Diagnostic: row 1 = NO.
+2. **The iOS check fails inside the eBay app.** Diagnostic: row 1 YES, row 3 NO.
+3. **eBay strips nested at-rules.** Diagnostic: row 4 YES (rule should have fired).
+
+### iOS: untried ideas, in order (decided 2026-12-22 to park these)
+
+1. **Run the diagnostic above.** It decides which of the rest are worth it.
+   Before running, it was planned to extend it with checks for ideas 2 and 3
+   so one screenshot answers as much as possible.
+2. **Un-nested rule.** If case 3, write the conditions as separate flat
+   rules instead of `@media` inside `@supports`.
+3. **`light-dark()` colour swap instead of a filter.** A different
+   detection channel: `light-dark(a, b)` follows the page's declared
+   `color-scheme`, not the media query. If eBay's dark mode sets that,
+   pick colours that come out right _after_ eBay's flip (e.g. black card
+   so it flips to white). Needs a sub-element with
+   `color-scheme: light dark` (`.ebayListing` has `only light`). Never
+   tested by us or the other seller.
+4. **Hook a dark-mode class/attribute eBay adds** (e.g. via `html.<x>` or
+   `:has()`). We can't inspect the eBay app's page, so only guessable
+   names. Long shot.
+5. **Flip-tolerant design.** The flip keeps hue and inverts lightness, so
+   mid-lightness colours barely change. Catch: the bright yellow logo
+   (`#FFCB05`) will always turn brown.
+6. **Outside the code:** report to eBay; or set your own app to light mode
+   (My eBay → Settings → Appearance), which doesn't change what buyers see.
+
+JavaScript-based fixes are impossible: eBay blocks JS in listings.
