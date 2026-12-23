@@ -9,6 +9,7 @@ import { generateAiDescription } from 'services/aiService';
 import { Logo } from 'components/Logo/Logo';
 import { useAccount } from 'context/AccountContext/AccountContext';
 import { THEME_BODY_BACKGROUND } from 'styles/themeColors';
+import { getAccountLabel } from 'components/AccountSelector/utils';
 
 function App() {
   const { generator, ebayListing, heading, h1, wrapper, spacer, content, card, fallBackMsg } =
@@ -21,7 +22,7 @@ function App() {
 
   useEffect(() => {
     document.body.style.backgroundColor = THEME_BODY_BACKGROUND[ebayId];
-    document.title = ebayId;
+    document.title = getAccountLabel(ebayId);
   }, [ebayId]);
 
   const handleGenerateAiDescription = async () => {

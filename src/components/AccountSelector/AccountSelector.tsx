@@ -4,6 +4,7 @@ import { useAccount } from 'context/AccountContext/AccountContext';
 import { Button } from '../Button/Button';
 import styles from './AccountSelector.module.scss';
 import { ACCOUNT_IDS } from './constants';
+import { getAccountLabel } from './utils';
 
 export const AccountSelector: React.FC = () => {
   const { container, activeAccount, buttons } = styles;
@@ -12,14 +13,14 @@ export const AccountSelector: React.FC = () => {
   return (
     <div className={container}>
       <p>
-        Active Account: <span className={activeAccount}>{ebayId}</span>
+        Active Account: <span className={activeAccount}>{getAccountLabel(ebayId)}</span>
       </p>
 
       <div className={buttons}>
         {ACCOUNT_IDS.map((account: Account) => {
           return (
             <Button key={account.id} onClick={() => setEbayId(account.id)} variant={account.id}>
-              {account.name} ({account.id})
+              {getAccountLabel(account.id)}
             </Button>
           );
         })}
