@@ -322,6 +322,23 @@ YES/NO answers. Text answers survive the colour flip.
       >FILTERED YELLOW BOX (inline)</span
     >
   </p>
+  <p>
+    9.
+    <img
+      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='30'%3E%3Crect width='100%25' height='100%25' fill='%23ffcb05'/%3E%3C/svg%3E"
+      width="160"
+      height="30"
+      alt="IMG YELLOW BOX"
+    />
+    (img)
+  </p>
+  <p>
+    10.
+    <span
+      style="display: inline-block; width: 160px; height: 30px; background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='30'%3E%3Crect width='100%25' height='100%25' fill='%23ffcb05'/%3E%3C/svg%3E&quot;);"
+    ></span>
+    (CSS background-image)
+  </p>
 </div>
 ```
 
@@ -333,6 +350,12 @@ How to read it:
   counter-filter works and only needs a different trigger (e.g. whichever
   of rows 1–5 says YES). If all three are brown, CSS can't undo eBay's flip;
   the fallback is a design that still looks good flipped, or accepting it.
+- Rows 9–10 (images, added 2026-12-23 for idea 6 below): compare with
+  box 6. **Yellow** = that kind of image escapes eBay's flip. **Brown** = it
+  gets flipped like everything else, so idea 6 is dead. **Missing/blank** =
+  eBay stripped the `data:` URI, so re-test with the same yellow square
+  hosted on an `https://` URL (eBay requires https and doesn't host
+  description images itself).
 
 ### iOS: why the counter-filter likely didn't switch on
 
@@ -351,8 +374,9 @@ which):
 ### iOS: untried ideas, in order (decided 2026-12-22 to park these)
 
 1. **Run the diagnostic above.** It decides which of the rest are worth it.
-   Before running, it was planned to extend it with checks for ideas 2 and 3
-   so one screenshot answers as much as possible.
+   Image rows (idea 6) are already in it. Before running, it was planned to
+   also add checks for ideas 2 and 3 so one screenshot answers as much as
+   possible.
 2. **Un-nested rule.** If case 3, write the conditions as separate flat
    rules instead of `@media` inside `@supports`.
 3. **`light-dark()` colour swap instead of a filter.** A different
@@ -368,7 +392,18 @@ which):
 5. **Flip-tolerant design.** The flip keeps hue and inverts lightness, so
    mid-lightness colours barely change. Catch: the bright yellow logo
    (`#FFCB05`) will always turn brown.
-6. **Outside the code:** report to eBay; or set your own app to light mode
+6. **Images instead of CSS colours** (user's idea, 2026-12-23): an `<img>`
+   logo (and maybe repeating background images for the cards/headings) so
+   eBay's flip can't change them. Tested by diagnostic rows 9–10.
+   Doubts: the other seller said eBay's iOS dark mode changed their images
+   too, and a filter over the description area would flip images like
+   everything else. Even if images escape, the **text** still flips:
+   dark text → light text on a background image that stays light, which is
+   less readable than now (text baked into images would hurt editing,
+   eBay search and screen readers). Most promising part: the **logo**
+   alone, since yellow → brown is the most visible damage. Needs https
+   image hosting (e.g. own site or GitHub Pages).
+7. **Outside the code:** report to eBay; or set your own app to light mode
    (My eBay → Settings → Appearance), which doesn't change what buyers see.
 
 JavaScript-based fixes are impossible: eBay blocks JS in listings.
